@@ -1,98 +1,191 @@
-import { Image } from 'expo-image';
-import { Platform, StyleSheet } from 'react-native';
-
-import { HelloWave } from '@/components/hello-wave';
-import ParallaxScrollView from '@/components/parallax-scroll-view';
+import { QuestionCard } from '@/components/QuestionCard';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
-import { Link } from 'expo-router';
+import { IconSymbol } from '@/components/ui/icon-symbol';
+import { Question, useStore } from '@/context/StoreContext';
+import { useThemeColor } from '@/hooks/use-theme-color';
+import { useRouter } from 'expo-router';
+import React, { useState } from 'react';
+import { FlatList, Platform, StyleSheet, TouchableOpacity, View } from 'react-native';
 
 export default function HomeScreen() {
-  return (
-    <ParallaxScrollView
-      headerBackgroundColor={{ light: '#A1CEDC', dark: '#1D3D47' }}
-      headerImage={
-        <Image
-          source={require('@/assets/images/partial-react-logo.png')}
-          style={styles.reactLogo}
-        />
-      }>
-      <ThemedView style={styles.titleContainer}>
-        <ThemedText type="title">Welcome!</ThemedText>
-        <HelloWave />
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <ThemedText type="subtitle">Step 1: Try it</ThemedText>
-        <ThemedText>
-          Edit <ThemedText type="defaultSemiBold">app/(tabs)/index.tsx</ThemedText> to see changes.
-          Press{' '}
-          <ThemedText type="defaultSemiBold">
-            {Platform.select({
-              ios: 'cmd + d',
-              android: 'cmd + m',
-              web: 'F12',
-            })}
-          </ThemedText>{' '}
-          to open developer tools.
-        </ThemedText>
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <Link href="/modal">
-          <Link.Trigger>
-            <ThemedText type="subtitle">Step 2: Explore</ThemedText>
-          </Link.Trigger>
-          <Link.Preview />
-          <Link.Menu>
-            <Link.MenuAction title="Action" icon="cube" onPress={() => alert('Action pressed')} />
-            <Link.MenuAction
-              title="Share"
-              icon="square.and.arrow.up"
-              onPress={() => alert('Share pressed')}
-            />
-            <Link.Menu title="More" icon="ellipsis">
-              <Link.MenuAction
-                title="Delete"
-                icon="trash"
-                destructive
-                onPress={() => alert('Delete pressed')}
-              />
-            </Link.Menu>
-          </Link.Menu>
-        </Link>
+  const router = useRouter();
+  const { questions } = useStore();
+  const [filter, setFilter] = useState<'all' | 'open' | 'answered'>('all');
 
-        <ThemedText>
-          {`Tap the Explore tab to learn more about what's included in this starter app.`}
-        </ThemedText>
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <ThemedText type="subtitle">Step 3: Get a fresh start</ThemedText>
-        <ThemedText>
-          {`When you're ready, run `}
-          <ThemedText type="defaultSemiBold">npm run reset-project</ThemedText> to get a fresh{' '}
-          <ThemedText type="defaultSemiBold">app</ThemedText> directory. This will move the current{' '}
-          <ThemedText type="defaultSemiBold">app</ThemedText> to{' '}
-          <ThemedText type="defaultSemiBold">app-example</ThemedText>.
-        </ThemedText>
-      </ThemedView>
-    </ParallaxScrollView>
+  const background = useThemeColor({}, 'background');
+  const primary = useThemeColor({}, 'primary');
+  const surface = useThemeColor({}, 'surface');
+  const border = useThemeColor({}, 'border');
+  const textColor = useThemeColor({}, 'text');
+
+  const filteredQuestions = questions.filter(q => {
+    if (filter === 'all') return true;
+    return q.status === filter;
+  });
+
+  const renderItem = ({ item }: { item: Question }) => (
+    <QuestionCard question={item} />
+  );
+
+  return (
+    <ThemedView style={[styles.container, { backgroundColor: background }]}>
+      <View style={styles.header}>
+        <View>
+          <ThemedText style={styles.greeting}>Welcome to</ThemedText>
+          <ThemedText type="title" style={styles.title}>Stack Underflow</ThemedText>
+        </View>
+        <TouchableOpacity
+          style={[styles.profileButton, { backgroundColor: surface, borderColor: border }]}
+          onPress={() => router.push('/(tabs)/profile')}
+        >
+          <IconSymbol name="person.fill" size={20} color={primary} />
+        </TouchableOpacity>
+      </View>
+
+      <View style={styles.filterWrapper}>
+        <FlatList
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          data={['all', 'open', 'answered']}
+          keyExtractor={(item) => item}
+          contentContainerStyle={styles.filterList}
+          renderItem={({ item: f }) => (
+            <TouchableOpacity
+              onPress={() => setFilter(f as any)}
+              style={[
+                styles.filterPill,
+                {
+                  backgroundColor: filter === f ? primary : surface,
+                  borderColor: filter === f ? primary : border
+                }
+              ]}
+            >
+              <ThemedText
+                style={[
+                  styles.filterText,
+                  { color: filter === f ? '#fff' : textColor, opacity: filter === f ? 1 : 0.6 }
+                ]}
+              >
+                {f.charAt(0).toUpperCase() + f.slice(1)}
+              </ThemedText>
+            </TouchableOpacity>
+          )}
+        />
+      </View>
+
+      <FlatList
+        data={filteredQuestions}
+        renderItem={renderItem}
+        keyExtractor={item => item.id}
+        contentContainerStyle={styles.list}
+        showsVerticalScrollIndicator={false}
+        ListEmptyComponent={
+          <View style={styles.emptyContainer}>
+            <IconSymbol name="bubble.left.fill" size={48} color={border} />
+            <ThemedText style={styles.emptyText}>No questions found in this category.</ThemedText>
+          </View>
+        }
+      />
+
+      <TouchableOpacity
+        style={[styles.fab, { backgroundColor: primary }]}
+        onPress={() => router.push('/(tabs)/create')}
+        activeOpacity={0.8}
+      >
+        <IconSymbol name="plus.circle.fill" size={24} color="#fff" />
+        <ThemedText style={styles.fabText}>Ask Question</ThemedText>
+      </TouchableOpacity>
+    </ThemedView>
   );
 }
 
 const styles = StyleSheet.create({
-  titleContainer: {
+  container: {
+    flex: 1,
+    paddingTop: Platform.OS === 'web' ? 40 : 60,
+  },
+  header: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    paddingHorizontal: 20,
+    marginBottom: 24,
+  },
+  greeting: {
+    fontSize: 14,
+    opacity: 0.6,
+    fontWeight: '500',
+  },
+  title: {
+    fontSize: 28,
+    fontWeight: '800',
+    letterSpacing: -0.5,
+  },
+  profileButton: {
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    borderWidth: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.05,
+    shadowRadius: 5,
+    elevation: 2,
+  },
+  filterWrapper: {
+    marginBottom: 20,
+  },
+  filterList: {
+    paddingHorizontal: 20,
+  },
+  filterPill: {
+    paddingHorizontal: 20,
+    borderRadius: 25,
+    borderWidth: 1,
+    marginRight: 8,
+  },
+  filterText: {
+    fontSize: 14,
+    fontWeight: '600',
+  },
+  list: {
+    paddingHorizontal: 20,
+    paddingBottom: 100, // Space for FAB
+  },
+  emptyContainer: {
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginTop: 60,
+    gap: 16,
+  },
+  emptyText: {
+    fontSize: 16,
+    opacity: 0.4,
+    textAlign: 'center',
+    maxWidth: '80%',
+  },
+  fab: {
+    position: 'absolute',
+    bottom: 30,
+    right: 20,
     flexDirection: 'row',
     alignItems: 'center',
+    paddingHorizontal: 20,
+    paddingVertical: 14,
+    borderRadius: 30,
     gap: 8,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.3,
+    shadowRadius: 8,
+    elevation: 5,
   },
-  stepContainer: {
-    gap: 8,
-    marginBottom: 8,
-  },
-  reactLogo: {
-    height: 178,
-    width: 290,
-    bottom: 0,
-    left: 0,
-    position: 'absolute',
+  fabText: {
+    color: '#fff',
+    fontWeight: '700',
+    fontSize: 16,
   },
 });

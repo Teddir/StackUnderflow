@@ -5,25 +5,43 @@
 
 import { Platform } from 'react-native';
 
-const tintColorLight = '#0a7ea4';
-const tintColorDark = '#fff';
+const tintColorLight = '#007AFF'; // iOS Blue
+const tintColorDark = '#0A84FF'; // iOS Vivid Blue
 
 export const Colors = {
   light: {
-    text: '#11181C',
-    background: '#fff',
+    text: '#000000',
+    background: '#F2F2F7', // iOS System Background
+    surface: '#FFFFFF',
+    border: '#C6C6C8',
     tint: tintColorLight,
-    icon: '#687076',
-    tabIconDefault: '#687076',
+    icon: '#8E8E93',
+    tabIconDefault: '#8E8E93',
     tabIconSelected: tintColorLight,
+    // Semantic Colors
+    primary: '#007AFF',
+    success: '#34C759',
+    warning: '#FF9500',
+    error: '#FF3B30',
+    card: '#FFFFFF',
+    meta: '#636366',
   },
   dark: {
-    text: '#ECEDEE',
-    background: '#151718',
+    text: '#FFFFFF',
+    background: '#000000', // True black for OLED
+    surface: '#1C1C1E', // iOS Secondary System Background
+    border: '#38383A',
     tint: tintColorDark,
-    icon: '#9BA1A6',
-    tabIconDefault: '#9BA1A6',
+    icon: '#8E8E93',
+    tabIconDefault: '#8E8E93',
     tabIconSelected: tintColorDark,
+    // Semantic Colors
+    primary: '#0A84FF',
+    success: '#30D158',
+    warning: '#FF9F0A',
+    error: '#FF453A',
+    card: '#1C1C1E',
+    meta: '#8E8E93',
   },
 };
 

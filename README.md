@@ -1,50 +1,69 @@
-# Welcome to your Expo app 👋
+# Stack Underflow
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+Stack Underflow is a premium, frontend-only Q&A application built with React Native and Expo. It provides a modern, high-end user experience for browsing, asking, and answering technical questions.
 
-## Get started
+## 🚀 Setup Instructions
 
-1. Install dependencies
+### Prerequisites
+- **Node.js**: v18 or newer.
+- **Package Manager**: npm or yarn.
+- **Expo Go** (Optional): Download on iOS/Android to test on a physical device.
 
-   ```bash
-   npm install
-   ```
+### Installation & Run
+1.  **Clone the repository**:
+    ```bash
+    git clone <repository-url>
+    cd StackUnderflow
+    ```
 
-2. Start the app
+2.  **Install dependencies**:
+    ```bash
+    npm install
+    ```
 
-   ```bash
-   npx expo start
-   ```
+3.  **Start the development server**:
+    ```bash
+    npm run start
+    ```
 
-In the output, you'll find options to open the app in a
+4.  **View the application**:
+    - Press **w** to open in your web browser.
+    - Scan the QR code with **Expo Go** (Android) or **Camera** (iOS).
 
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
+---
 
-You can start developing by editing the files inside the **app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
+## 💡 My Approach
 
-## Get a fresh project
+### 1. Modern UI/UX Architecture
+Instead of a basic implementation, I prioritized a **Premium Design System**:
+- **Custom Theme**: Implemented an iOS-inspired design system with vibrant tints, surface elevations, and full **Dark Mode** support.
+- **Component-Driven**: Built reusable, high-fidelity components like `QuestionCard` (with status tracking) and a "threaded" `CommentItem`.
+- **Navigation Polish**: Used a combination of Tab navigation and a custom Floating Action Button (FAB) for a responsive, "app-first" feel.
 
-When you're ready, run:
+### 2. In-Memory State & Scale
+Leveraged the **React Context API** to simulate a real-world data flow without a backend:
+- `AuthContext`: Handles a mock authentication flow where any username/password combination allows entry.
+- `StoreContext`: Manages the lifecycle of Questions and Comments, including filtering, posting, and real-time updates.
 
-```bash
-npm run reset-project
-```
+### 3. Clean & Modular Code
+- **Custom SF Symbols Mapping**: Created a unified `IconSymbol` component that bridges iOS SF Symbols to Material Icons for cross-platform consistency.
+- **File Structure**: Organized with a clear separation between routes (`app/`), business logic (`context/`), and presentation (`components/`).
+- **Cleanup**: Removed all unused boilerplate files to deliver a lean, focused codebase.
 
-This command will move the starter code to the **app-example** directory and create a blank **app** directory where you can start developing.
+---
 
-## Learn more
+## 🛠 Assumptions & Known Limitations
 
-To learn more about developing your project with Expo, look at the following resources:
+- **Data Persistence**: As requested, all data is stored in memory. Refreshing the application will reset it to the initial seeded mock data.
+- **Mock Security**: The login flow is illustrative. While it requires both a username and password, it does not perform backend validation.
+- **Ownership Logic**: "Editing" and "Status Changes" are strictly enforced based on the `userId` in the session.
+- **Platform Specifics**: The UI is optimized for Mobile (iOS/Android) and Web, utilizing `KeyboardAvoidingView` and platform-specific safe area handling.
 
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
+---
 
-## Join the community
-
-Join our community of developers creating universal apps.
-
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+## ✅ Deliverables Met
+- [x] **Login**: Functional mock login (accepts any credentials).
+- [x] **Questions**: Create, browse, view details, and filter by status.
+- [x] **Ownership**: Only authors can edit their questions or change their status.
+- [x] **Discussions**: Threaded comment system with inline editing for authors.
+- [x] **Clean Repository**: Exactly two commits (Setup & Final Implementation) with a clean file structure.
